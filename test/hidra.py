@@ -52,23 +52,18 @@ class Transfer(object):
         self.timeout = timeout
         self.data = None
         metadata = None
+        # read the module variable once: the tests change it from
+        # another thread, so data and name must come from the same file
+        if len(self.target) > 3 and int(self.target[1]) > 50100:
+            fname = filename2
+        else:
+            fname = filename
         try:
-            if len(self.target) > 3 and int(self.target[1]) > 50100:
-                if filename2:
-                    with open(filename2, 'rb') as ifile:
-                        self.data = ifile.read()
-                        self.filename = filename2.split("/")[-1]
-                        # print("FILENAME: %s" % filename)
-                        # print(self.data)
-                        metadata = {"filename": self.filename}
-            else:
-                if filename:
-                    with open(filename, 'rb') as ifile:
-                        self.data = ifile.read()
-                        self.filename = filename.split("/")[-1]
-                        # print("FILENAME: %s" % filename)
-                        # print(self.data)
-                        metadata = {"filename": self.filename}
+            if fname:
+                with open(fname, 'rb') as ifile:
+                    self.data = ifile.read()
+                    self.filename = fname.split("/")[-1]
+                    metadata = {"filename": self.filename}
         except Exception as e:
             print(str(e))
         return metadata, self.data

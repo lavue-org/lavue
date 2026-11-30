@@ -93,11 +93,12 @@ class Broker(object):
         # self.gid = gid
         self.metaonly = meta_only
         self.data = None
-        if filename:
-            self.data = np.fromfile(filename, dtype="int8")
-            # with open(filename, 'rb') as ifile:
-            #     self.data = ifile.read()
-        self.filename = filename.split("/")[-1]
+        # read the module variable once: the tests change it from
+        # another thread, so data and name must come from the same file
+        fname = filename
+        if fname:
+            self.data = np.fromfile(fname, dtype="int8")
+        self.filename = fname.split("/")[-1]
         self.counter += 1
         iid = self.counter
         streambaseid = {
