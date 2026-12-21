@@ -89,7 +89,7 @@ class ControllerSetUp(object):
                 "%s LavueController %s &" % (
                     sys.executable, self.instance)
         self._grepserver = \
-            "ps -ef | grep 'LavueController %s' | grep -v grep" % \
+            "ps -efww | grep 'LavueController %s' | grep -v grep" % \
             self.instance
 
     def setUp(self):

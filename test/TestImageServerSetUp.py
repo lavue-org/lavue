@@ -120,7 +120,7 @@ class TestImageServerSetUp(object):
         print("tearing down ...")
         delete_server(self.new_device_info.server)
         with subprocess.Popen(
-                "ps -ef | grep 'TestImageServer.py %s' | grep -v grep" %
+                "ps -efww | grep 'TestImageServer.py %s' | grep -v grep" %
                 self.instance,
                 stdout=subprocess.PIPE, shell=True) as proc:
 
@@ -199,7 +199,7 @@ class LimaCCDsTestServerSetUp(object):
         print("tearing down LimaCCDs mock servers...")
         delete_server(self._devinfos[0].server)
         with subprocess.Popen(
-                "ps -ef | grep 'TestImageServer.py %s' | grep -v grep" %
+                "ps -efww | grep 'TestImageServer.py %s' | grep -v grep" %
                 self.instance,
                 stdout=subprocess.PIPE, shell=True) as proc:
             pipe = proc.stdout

@@ -190,11 +190,11 @@ class DiffractogramToolTest(unittest.TestCase):
         try:
             ls = self.__lcsu.proxy.LavueState
             # print("getLavueState")
-            # os.system("ps -ef | grep DataBaseds | grep -v 'grep'")
+            # os.system("ps -efww | grep DataBaseds | grep -v 'grep'")
         except Exception as e:
             print(str(e))
             print("getLavueState EXCEPT")
-            os.system("ps -ef | grep DataBaseds | grep -v 'grep'")
+            os.system("ps -efww | grep DataBaseds | grep -v 'grep'")
             db = tango.Database()
             print(db.get_db_host())
             dp = tango.DeviceProxy('test/lavuecontroller/00')
