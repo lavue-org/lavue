@@ -23,6 +23,11 @@ tests, created before the test modules and their widgets, and the test
 modules of the available tango, h5py and h5cpp
 """
 
+import os
+import sys
+
+import pytest
+
 # the fake modules of hidra, asapo, PyTine and epics, registered as the
 # modules before lavuelib imports them, as the test modules import them
 # before lavuelib, whichever of them is imported first
@@ -100,20 +105,35 @@ def pytest_configure(config):
         "ignore:cannot collect test class:pytest.PytestCollectionWarning")
 
 
+#: (:obj:`list` <:obj:`int`>) exit status of the tests
+EXITSTATUS = [0]
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """ stores the exit status of the tests
+
+    :param session: pytest session
+    :type session: :class:`pytest.Session`
+    :param exitstatus: exit status of the tests
+    :type exitstatus: :obj:`int`
+    """
+    EXITSTATUS[0] = int(exitstatus)
+
+
+@pytest.hookimpl(trylast=True)
 def pytest_unconfigure(config):
-    """ does not destroy the Qt objects, e.g. the application, at the exit
-    of the interpreter, after the Qt objects they depend on, which crashes
-    in ~QGuiApplication(), as with python -m unittest
+    """ exits with the status of the tests without the exit cleanup of PyQt,
+    which destroys the QApplication after the Qt event dispatcher and
+    crashes in ~QGuiApplication() (status 139), also with plain unittest;
+    test/__main__.py avoids it by releasing its tests and application as
+    local variables of main()
 
     :param config: pytest configuration
     :type config: :class:`pytest.Config`
     """
-    for name in ("PyQt5", "PyQt6"):
-        try:
-            sip = __import__(name, fromlist=["sip"]).sip
-        except (ImportError, AttributeError):
-            continue
-        sip.setdestroyonexit(False)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(EXITSTATUS[0])
 
 
 def pytest_collection_modifyitems(session, config, items):
