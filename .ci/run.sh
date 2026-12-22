@@ -1,39 +1,9 @@
 #!/usr/bin/env bash
 
 echo "run python3-lavue tests $2"
-# the test files of the suite groups of test/__main__.py, i.e. the CI steps
-case "$2" in
-    basic)
-	FILES="HidraImageSource ASAPOImageSource PyTineImageSource
-	       EpicsImageSource" ;;
-    basic2)
-	FILES="NXSFileImageSource CommandLineArgumentH5Cpp FileWriterH5Cpp
-	       ASAPOImageSourceH5Cpp HidraImageSourceH5Cpp H5CppWriter
-	       FileWriterH5CppH5PY LavueController ZMQStreamImageSource" ;;
-    basic3)
-	FILES="CommandLineArgument FileWriterH5PY H5PYWriter
-	       ASAPOImageSourceH5PY HidraImageSourceH5PY" ;;
-    httpsource)
-	FILES="HttpImageSource" ;;
-    tangosource)
-	FILES="TangoAttrImageSource" ;;
-    tangofilesource)
-	FILES="TangoFileImageSource" ;;
-    generaltools)
-	FILES="GeneralTool" ;;
-    specializedtools)
-	FILES="SpecializedTool" ;;
-    diffractogram)
-	FILES="DiffractogramTool" ;;
-    all|"")
-	FILES="" ;;
-    *)
-	echo "unknown test group: $2" ; exit 2 ;;
-esac
-TESTS="test"
-if [ -n "$FILES" ]; then
-    TESTS=$(for f in $FILES; do echo "test/${f}_test.py"; done)
-fi
+# the test files of the group
+. "$(dirname "$0")/testgroups.sh"
+TESTS=$(testfiles "$2") || exit 2
 
 # coverage only with pytest-cov, e.g. not in ubuntu26.10py
 COV=""
