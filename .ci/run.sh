@@ -70,9 +70,11 @@ if [ "${TEST_MONITOR:-}" = 1 ]; then
     MONITOR=$!
 fi
 BEFORE=$(processes | awk '{$1=""; print}')
-# -X faulthandler: the traceback of a crash, -v: the last test of a killed run
+# -X faulthandler: the traceback of a crash, -v: the last test of a killed run,
+# COVERAGE_FILE: the coverage data not in the checkout, e.g. not blocking
+# git checkout gh-pages of the documentation steps
 LOG=$(mktemp)
-docker exec -e DISPLAY=:99.0 ndts python3 -X faulthandler -m pytest -v -p no:cacheprovider $COV $TESTS 2>&1 | tee "$LOG"
+docker exec -e COVERAGE_FILE=/tmp/.coverage -e DISPLAY=:99.0 ndts python3 -X faulthandler -m pytest -v -p no:cacheprovider $COV $TESTS 2>&1 | tee "$LOG"
 ERR=${PIPESTATUS[0]}
 [ -n "$MONITOR" ] && kill $MONITOR 2> /dev/null
 

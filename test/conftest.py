@@ -100,6 +100,22 @@ def pytest_configure(config):
         "ignore:cannot collect test class:pytest.PytestCollectionWarning")
 
 
+def pytest_unconfigure(config):
+    """ does not destroy the Qt objects, e.g. the application, at the exit
+    of the interpreter, after the Qt objects they depend on, which crashes
+    in ~QGuiApplication(), as with python -m unittest
+
+    :param config: pytest configuration
+    :type config: :class:`pytest.Config`
+    """
+    for name in ("PyQt5", "PyQt6"):
+        try:
+            sip = __import__(name, fromlist=["sip"]).sip
+        except (ImportError, AttributeError):
+            continue
+        sip.setdestroyonexit(False)
+
+
 def pytest_collection_modifyitems(session, config, items):
     """ sets the application to the app variables of the test modules,
     as test/__main__.py does
